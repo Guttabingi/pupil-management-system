@@ -1,4 +1,6 @@
 import pool from '../config/db.js';
+import { recordAuditLog } from '../services/auditService.js';
+
 
 // Enroll a pupil into a class for an academic term
 export const createEnrollment = async (req, res) => {
@@ -125,6 +127,18 @@ export const createEnrollment = async (req, res) => {
         );
 
         await client.query('COMMIT');
+        await recordAuditLog({
+    staffUserId: req.staff.id,
+    action: 'PUPIL_ENROLLED',
+    entityType: 'enrollment',
+    entityId: result.rows[0].id,
+    details: {
+        pupil_id,
+        class_id,
+        academic_year_id,
+        term_id
+    }
+});
 
         return res.status(201).json({
             success: true,
@@ -301,6 +315,15 @@ export const updateEnrollmentStatus = async (req, res) => {
                 message: 'Enrollment not found'
             });
         }
+        await recordAuditLog({
+    staffUserId: req.staff.id,
+    action: 'ENROLLMENT_STATUS_UPDATED',
+    entityType: 'enrollment',
+    entityId: result.rows[0].id,
+    details: {
+        new_status: result.rows[0].status
+    }
+});
 
         return res.status(200).json({
             success: true,

@@ -1,5 +1,6 @@
 
 import pool from '../config/db.js';
+import { recordAuditLog } from '../services/auditService.js';
 
 // Register a pupil
 export const registerPupil = async (req, res) => {
@@ -40,6 +41,16 @@ export const registerPupil = async (req, res) => {
                 address || null
             ]
         );
+        await recordAuditLog({
+    staffUserId: req.staff.id,
+    action: 'PUPIL_REGISTERED',
+    entityType: 'pupil',
+    entityId: result.rows[0].id,
+    details: {
+        admission_number: result.rows[0].admission_number,
+        pupil_name: `${result.rows[0].first_name} ${result.rows[0].last_name}`
+    }
+});
 
         return res.status(201).json({
             success: true,
@@ -171,6 +182,15 @@ export const updatePupil = async (req, res) => {
                 message: 'No valid fields provided for update'
             });
         }
+        await recordAuditLog({
+    staffUserId: req.staff.id,
+    action: 'PUPIL_UPDATED',
+    entityType: 'pupil',
+    entityId: result.rows[0].id,
+    details: {
+        updated_fields: updates.map(([key]) => key)
+    }
+});
 
         const values = updates.map(([, value]) => value);
         const setClause = updates.map(

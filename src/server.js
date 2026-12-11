@@ -7,6 +7,10 @@ import authRoutes from './routes/authRoutes.js';
 import pool from './config/db.js';
 import express from 'express';
 import dotenv from 'dotenv';
+import feeRoutes from './routes/feeRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
+import auditRoutes from './routes/auditRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -22,6 +26,10 @@ app.use('/pms/v1/guardians', guardianRoutes);
 app.use('/pms/v1/academic', academicRoutes);
 app.use('/pms/v1/classes', classRoutes);
 app.use('/pms/v1/enrollments', enrollmentRoutes);
+app.use('/pms/v1/fees', feeRoutes);
+app.use('/pms/v1/payments', paymentRoutes);
+app.use('/pms/v1/audit-logs', auditRoutes);
+app.use('/pms/v1/reports', reportRoutes);
 
 // Define the server port
 const PORT = process.env.PORT || 3000;
